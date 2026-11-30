@@ -40,6 +40,8 @@ You work in pairs, one laptop per pair.
 
 Switch off AI assistants (chat, agents, code completion that writes whole blocks) for this lab. The point is what **you** notice in this code, and an assistant would notice it for you.
 
+The repository helps with that. `.vscode/settings.json` turns off the AI features of VS Code for this project, and `.noai` does the same for the AI Assistant in IntelliJ. `AGENTS.md`, read through `CLAUDE.md` by Claude Code, asks coding agents to act as a tutor: they can ask you questions and explain errors, but they do not write the code for you. None of this stops you, and it is not meant to. When the lab is over, you can delete those files.
+
 ## The inn
 
 > Adapted from Emily Bache's [requirements specification](https://github.com/emilybache/GildedRose-Refactoring-Kata/blob/main/GildedRoseRequirements.md).
