@@ -9,6 +9,7 @@ class GildedRose {
     public static final String Conjured = "Conjured Mana Cake";
     public static final int MaxQuality = 50;
     public static final int MinQuality = 0;
+    public static final int MinSellIn = 0;
 
     public GildedRose(Item[] items) {
         this.items = items;
@@ -72,12 +73,12 @@ class GildedRose {
                         item.quality = SubtractOneQuality(item);
                         if (isConjured(item)){
                             item.quality = SubtractOneQuality(item);
-                            if(item.sellIn == 0){
+                            if(item.sellIn == MinSellIn){
                                 item.quality = SubtractOneQuality(item);
                                 item.quality = SubtractOneQuality(item);
                             }
-                            if(item.quality > 0){
-                                item.quality = 0;
+                            if(item.quality > MinQuality){
+                                item.quality = MinQuality;
                             }
                         }
                     }
