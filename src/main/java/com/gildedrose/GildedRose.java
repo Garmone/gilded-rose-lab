@@ -6,126 +6,108 @@ class GildedRose {
     public static final String BackStage = "Backstage passes to a TAFKAL80ETC concert";
     public static final String Sulfuras = "Sulfuras, Hand of Ragnaros";
     public static final String Brie = "Aged Brie";
-    public static final String Conjured = "Conjured Mana Cake";
+    public static final String Conjured = "Conjured";
     public static final int MaxQuality = 50;
     public static final int MinQuality = 0;
-    public static final int MinSellIn = 0;
 
     public GildedRose(Item[] items) {
         this.items = items;
     }
 
-    private boolean QualityGreaterThanMinQuality(Item items){
-        return items.quality > 0;
+    private boolean QualityGreaterThanMinQuality(Item item) {
+        return item.quality > MinQuality;
     }
 
-    private boolean QualityLessThanMaxQuality(Item items){
-        return items.quality < 50;
+    private boolean QualityLessThanMaxQuality(Item item) {
+        return item.quality < MaxQuality;
     }
 
-    private boolean QualityLessThanEleven(Item items){
-        return items.quality < 11;
+    private boolean SellInLessThanEleven(Item item) {
+        return item.sellIn < 11;
     }
 
-    private boolean QualityLessThanMinQuality(Item items){
-        return items.quality < 0;
+    private boolean SellInLessThanSix(Item item) {
+        return item.sellIn < 6;
     }
 
-    private boolean QualityLessThanSix(Item items){
-        return items.quality < 6;
+    private boolean isExpired(Item item) {
+        return item.sellIn < 0;
     }
 
-    private int AddOneQuality(Item items){
-        return items.quality + 1;
+    private int AddOneQuality(Item item) {
+        return item.quality + 1;
     }
 
-    private int SubtractOneQuality(Item items){
-        return items.quality - 1;
+    private int SubtractOneQuality(Item item) {
+        return item.quality - 1;
     }
 
-    private int SubtractOneSellin(Item items){
-        return items.sellIn - 1;
+    private int SubtractOneSellin(Item item) {
+        return item.sellIn - 1;
     }
 
-    private boolean isBrie(Item items){
-        return items.name.equals(Brie);
+    private void decreaseQuality(Item item, int amount) {
+        item.quality = Math.max(MinQuality, item.quality - amount);
     }
 
-
-    private boolean isBackStage(Item items){
-        return items.name.equals(BackStage);
+    private boolean isBrie(Item item) {
+        return item.name.equals(Brie);
     }
 
-    private boolean isSulfuras(Item items){
-        return items.name.equals(Sulfuras);
+    private boolean isBackStage(Item item) {
+        return item.name.equals(BackStage);
     }
 
-    private boolean isConjured(Item items){
-        return items.name.equals(Conjured);
+    private boolean isSulfuras(Item item) {
+        return item.name.equals(Sulfuras);
+    }
+
+    private boolean isConjured(Item item) {
+        return item.name.startsWith(Conjured);
+    }
+
+    private void updateConjured(Item item) {
+        item.sellIn = SubtractOneSellin(item);
+        decreaseQuality(item, isExpired(item) ? 4 : 2);
     }
 
     public void updateQuality() {
-        for (int i = 0; i < items.length; i++) {
-            Item item = items[i];
+        for (Item item : items) {
+            if (isConjured(item)) {
+                updateConjured(item);
+                continue;
+            }
+
             if (!isBrie(item) && !isBackStage(item)) {
-                if (QualityGreaterThanMinQuality(item)) {
-                    if (!isSulfuras(item)) {
-                        item.quality = SubtractOneQuality(item);
-                        if (isConjured(item)){
-                            item.quality = SubtractOneQuality(item);
-                            if(item.sellIn == MinSellIn){
-                                item.quality = SubtractOneQuality(item);
-                                item.quality = SubtractOneQuality(item);
-                            }
-                            if(item.quality > MinQuality){
-                                item.quality = MinQuality;
-                            }
-                        }
-                    }
-                    
+                if (QualityGreaterThanMinQuality(item) && !isSulfuras(item)) {
+                    item.quality = SubtractOneQuality(item);
                 }
+            } else if (QualityLessThanMaxQuality(item)) {
+                item.quality = AddOneQuality(item);
 
-            
-            } else {
-                if (QualityLessThanMaxQuality(item)) {
-                    item.quality = AddOneQuality(item);
-
-                    if (isBackStage(item)) {
-                        if (QualityLessThanEleven(item)) {
-                            if (QualityLessThanMaxQuality(item)) {
-                                item.quality = AddOneQuality(item);
-                            }
-                        }
-
-                        if (QualityLessThanSix(item)) {
-                            if (QualityLessThanMaxQuality(item)) {
-                                item.quality = AddOneQuality(item);
-                            }
-                        }
+                if (isBackStage(item)) {
+                    if (SellInLessThanEleven(item) && QualityLessThanMaxQuality(item)) {
+                        item.quality = AddOneQuality(item);
+                    }
+                    if (SellInLessThanSix(item) && QualityLessThanMaxQuality(item)) {
+                        item.quality = AddOneQuality(item);
                     }
                 }
             }
 
             if (!isSulfuras(item)) {
-
                 item.sellIn = SubtractOneSellin(item);
             }
 
-            if (QualityLessThanMinQuality(item)) {
-                if (!isBrie(item)) {
-                    if (!isBackStage(item)) {
-                        if (QualityGreaterThanMinQuality(item)) {
-                            if (!isSulfuras(item)) {
-                                item.quality = SubtractOneQuality(item);
-                            }
-                        }
-                    } else {
-                        item.quality = item.quality - item.quality;
-                    }
-                } else {
+            if (isExpired(item)) {
+                if (isBrie(item)) {
                     if (QualityLessThanMaxQuality(item)) {
                         item.quality = AddOneQuality(item);
                     }
+                } else if (isBackStage(item)) {
+                    item.quality = MinQuality;
+                } else if (QualityGreaterThanMinQuality(item) && !isSulfuras(item)) {
+                    item.quality = SubtractOneQuality(item);
                 }
             }
         }
