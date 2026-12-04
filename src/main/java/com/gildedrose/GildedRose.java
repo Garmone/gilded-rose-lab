@@ -6,6 +6,7 @@ class GildedRose {
     public static final String BackStage = "Backstage passes to a TAFKAL80ETC concert";
     public static final String Sulfuras = "Sulfuras, Hand of Ragnaros";
     public static final String Brie = "Aged Brie";
+    public static final String Conjured = "Conjured Mana Cake";
     public static final int MaxQuality = 50;
     public static final int MinQuality = 0;
 
@@ -58,7 +59,9 @@ class GildedRose {
         return items.name.equals(Sulfuras);
     }
 
-
+    private boolean isConjured(Item items){
+        return items.name.equals(Conjured);
+    }
 
     public void updateQuality() {
         for (int i = 0; i < items.length; i++) {
@@ -67,11 +70,24 @@ class GildedRose {
                 if (QualityGreaterThanMinQuality(item)) {
                     if (!isSulfuras(item)) {
                         item.quality = SubtractOneQuality(item);
+                        if (isConjured(item)){
+                            item.quality = SubtractOneQuality(item);
+                            if(item.sellIn == 0){
+                                item.quality = SubtractOneQuality(item);
+                                item.quality = SubtractOneQuality(item);
+                            }
+                            if(item.quality > 0){
+                                item.quality = 0;
+                            }
+                        }
                     }
+                    
                 }
+
+            
             } else {
                 if (QualityLessThanMaxQuality(item)) {
-                    item.quality = AddOneQuality(item); //Primer error encontrado, debería ser items[i].quality = items[i].quality - 1
+                    item.quality = AddOneQuality(item);
 
                     if (isBackStage(item)) {
                         if (QualityLessThanEleven(item)) {
@@ -90,6 +106,7 @@ class GildedRose {
             }
 
             if (!isSulfuras(item)) {
+
                 item.sellIn = SubtractOneSellin(item);
             }
 
